@@ -1,9 +1,11 @@
-Pratikesh Surve offers website development, bulk SMS and WhatsApp messaging, and automated call services.
+Prachitgad is a hill fort near Khopoli in Raigad district, Maharashtra. It is a popular day trek for people travelling from Mumbai and Pune.
 
-Embeddings are numeric vectors that represent the meaning of text. Similar meanings produce vectors that are close together.
+The Prachitgad trek this year starts from the village of Sangmeshwar at 4 AM. Start early on Saturday and return on Sunday morning.
 
-A vector database stores embeddings and finds the most similar ones to a query quickly.
+Trekkers should carry water, light snacks, a torch, and sturdy shoes. The climb is steep in parts, so wear good grip and avoid the trek in heavy rain.
 
-RAG (Retrieval-Augmented Generation) means retrieving relevant text first and then giving it to an LLM so it can answer from that text.
+The trek office is open Monday to Friday, 10 AM to 6 PM. Bookings for weekend treks must be made at least three days in advance.
 
-The Prachitgad trek this year starts from the village of sangmeshwar at 4 AM.
+Cancellations made at least 48 hours before the trek date receive a full refund. Cancellations made later than that are not refundable.
+
+Groups should stay together on the trail. Trekkers must follow the guide's instructions and leave no litter at the fort.

@@ -76,3 +76,7 @@ def chat(req: ChatRequest, use_rag: bool = True):
 @app.get("/")
 def index():
     return FileResponse(FRONTEND_FILE)
+
+@app.get("/debug/chunks")
+def debug_chunks():
+    return {"count": collection.count(), "chunks": collection.get()["documents"]}

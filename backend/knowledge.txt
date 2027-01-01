@@ -1,0 +1,9 @@
+Pratikesh Surve offers website development, bulk SMS and WhatsApp messaging, and automated call services.
+
+Embeddings are numeric vectors that represent the meaning of text. Similar meanings produce vectors that are close together.
+
+A vector database stores embeddings and finds the most similar ones to a query quickly.
+
+RAG (Retrieval-Augmented Generation) means retrieving relevant text first and then giving it to an LLM so it can answer from that text.
+
+The Prachitgad trek this year starts from the village of sangmeshwar at 4 AM.

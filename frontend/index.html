@@ -2,73 +2,102 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Simple Chatbot</title>
+  <title>Alt Text & Caption Generator</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 0; }
-    .container { max-width: 600px; margin: 40px auto; background: white;
-                 border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
-    h2 { margin: 0; padding: 16px; border-bottom: 1px solid #eee; }
-    #chat { height: 400px; overflow-y: auto; padding: 16px; }
-    .msg { margin: 8px 0; padding: 10px 14px; border-radius: 10px; max-width: 80%; white-space: pre-wrap; }
-    .user { background: #4f46e5; color: white; margin-left: auto; }
-    .bot { background: #eef0f5; color: #222; }
-    form { display: flex; gap: 8px; padding: 16px; border-top: 1px solid #eee; }
-    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
-    button { padding: 10px 18px; background: #4f46e5; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    .card { max-width: 640px; margin: 40px auto; background: white; padding: 24px;
+            border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+    label { display: block; margin-top: 14px; font-weight: bold; }
+    input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 18px; padding: 10px 18px; background: #4f46e5; color: white;
+             border: none; border-radius: 8px; cursor: pointer; }
     button:disabled { opacity: .5; }
+    #preview { max-width: 100%; margin-top: 16px; border-radius: 8px; }
+    .result { margin-top: 16px; background: #eef0f5; padding: 12px; border-radius: 8px; }
+    .result p { margin: 6px 0; }
+    #error { color: #b91c1c; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Simple Chatbot</h2>
-    <div id="chat"></div>
+  <div class="card">
+    <h2>Alt Text & Caption Generator</h2>
     <form id="form">
-      <input id="input" placeholder="Ask something..." autocomplete="off" required>
-      <button id="send">Send</button>
+      <label>Upload an image</label>
+      <input type="file" id="file" accept="image/*">
+      <label>Or paste an image URL</label>
+      <input type="url" id="url" placeholder="https://example.com/photo.jpg">
+      <label>Mode</label>
+      <select id="mode">
+        <option value="image">Image</option>
+        <option value="image_text">Image with Text</option>
+      </select>
+      <button id="btn">Generate</button>
     </form>
+
+    <img id="preview" hidden>
+    <div class="result" id="result" hidden>
+      <p><strong>Alt text:</strong> <span id="alt"></span></p>
+      <p><strong>Caption:</strong> <span id="caption"></span></p>
+      <p id="imageTextRow" hidden><strong>Text in image:</strong> <span id="imageText"></span></p>
+    </div>
+    <p id="error"></p>
   </div>
 
   <script>
-    const chatEl = document.getElementById("chat");
     const form = document.getElementById("form");
-    const input = document.getElementById("input");
-    const sendBtn = document.getElementById("send");
-
-    // Conversation history is kept in the browser and sent with every request
-    const history = [];
-
-    function addMessage(text, role) {
-      const div = document.createElement("div");
-      div.className = "msg " + role;
-      div.textContent = text;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-    }
+    const fileInput = document.getElementById("file");
+    const urlInput = document.getElementById("url");
+    const btn = document.getElementById("btn");
+    const preview = document.getElementById("preview");
+    const result = document.getElementById("result");
+    const altEl = document.getElementById("alt");
+    const captionEl = document.getElementById("caption");
+    const imageTextRow = document.getElementById("imageTextRow");
+    const imageTextEl = document.getElementById("imageText");
+    const errorEl = document.getElementById("error");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const question = input.value.trim();
-      if (!question) return;
+      errorEl.textContent = "";
+      result.hidden = true;
 
-      addMessage(question, "user");
-      history.push({ role: "user", content: question });
-      input.value = "";
-      sendBtn.disabled = true;
-    console.log('history', history)
+      const file = fileInput.files[0];
+      const url = urlInput.value.trim();
+      if (!file && !url) {
+        errorEl.textContent = "Choose a file or enter a URL.";
+        return;
+      }
+
+      const body = new FormData();
+      body.append("mode", document.getElementById("mode").value);
+      let endpoint;
+      if (file) {
+        body.append("file", file);
+        endpoint = "/generate/upload";
+        preview.src = URL.createObjectURL(file);
+      } else {
+        body.append("url", url);
+        endpoint = "/generate/url";
+        preview.src = url;
+      }
+      preview.hidden = false;
+
+      btn.disabled = true;
+      btn.textContent = "Generating...";
       try {
-        const res = await fetch("/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ history }),
-        });
+        const res = await fetch(endpoint, { method: "POST", body });
         const data = await res.json();
-        addMessage(data.reply, "bot");
-        history.push({ role: "assistant", content: data.reply });
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        altEl.textContent = data.alt_text;
+        captionEl.textContent = data.caption;
+        imageTextEl.textContent = data.text || "";
+        imageTextRow.hidden = document.getElementById("mode").value !== "image_text";
+        result.hidden = false;
       } catch (err) {
-        addMessage("Something went wrong. Please try again.", "bot");
+        errorEl.textContent = err.message;
       } finally {
-        sendBtn.disabled = false;
-        input.focus();
+        btn.disabled = false;
+        btn.textContent = "Generate";
       }
     });
   </script>

@@ -1,4 +1,6 @@
 fastapi
 uvicorn
-chromadb
 anthropic
+httpx
+python-multipart
+pydantic
